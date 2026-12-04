@@ -72,7 +72,8 @@ wf_request_batch <- function(
 
       # Try to download
       if (!isFALSE(slots[[w]])) {
-        slots[[w]]$download()
+        # a failed or rejected request warns and frees its slot
+        slots[[w]]$download(fail_is_error = FALSE)
       }
 
       # If the slot is not still pending,

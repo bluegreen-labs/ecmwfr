@@ -1,6 +1,7 @@
 # ecmwfr 2.0.4
 
 * fix R6 class clonable messaging
+* treat `rejected` requests (e.g. queue limit reached) as failed, so `wf_request_batch()` no longer waits on them until `total_timeout` (#177)
 
 # ecmwfr 2.0.3
 

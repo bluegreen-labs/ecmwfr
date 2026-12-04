@@ -130,22 +130,26 @@ ds_service <- R6::R6Class("ecmwfr_ds",
 
       # checks the status of the true download, not the http status
       # of the call itself
-      if (private$status != "successful" || is.null(private$status)) {
+      if (isTRUE(private$status %in% c("failed", "rejected"))) {
+        # the reason (e.g. queue limit reached) is only given by /results
+        private$failed <- TRUE
+        private$code <- 404
+        ct <- httr::content(httr::GET(
+          paste0(private$url, "/results"),
+          httr::add_headers("PRIVATE-TOKEN" = key)
+        ))
+        warn_or_error(
+          paste0("Request ", private$status, ": ", ct$traceback),
+          call. = FALSE,
+          error = fail_is_error
+        )
+      } else if (private$status != "successful" || is.null(private$status)) {
         private$code <- 202
         private$file_url <- NA # just to be on the safe side
       } else if (private$status == "successful") {
         if (private$verbose) message("   file ready to download...           ")
         private$code <- 302
         private$file_url <- private$get_location(ct)
-      } else if (private$status == "failed") {
-        private$code <- 404
-        permanent <- if (ct$error$permanent) "permanent "
-        error_msg <- paste0(
-          "Data transfer failed with ", permanent, ct$error$who, " error: ",
-          ct$error$message, ".\nReason given: ", ct$error$reason, ".\n",
-          "More information at ", ct$error$url
-        )
-        warn_or_error(error_msg, error = fail_is_error)
       }
 
       private$next_retry <- Sys.time()
@@ -165,7 +169,7 @@ ds_service <- R6::R6Class("ecmwfr_ds",
       }
 
       # Check status
-      self$update_status()
+      self$update_status(fail_is_error = fail_is_error)
 
       if (private$status != "successful") {
         # if (private$verbose) message("\nRequest not completed")

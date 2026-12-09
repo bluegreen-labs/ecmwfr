@@ -114,7 +114,7 @@ ecmwf_running <- function(url) {
 
 # gets url where to get API key
 wf_key_page <- function(service) {
-  "https://cds-beta.climate.copernicus.eu/profile"
+  "https://cds.climate.copernicus.eu/profile"
 }
 
 # checks credentials, disabled until
